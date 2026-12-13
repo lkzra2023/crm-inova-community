@@ -1,0 +1,68 @@
+# CRM Inova Community
+
+[English](README.md) · **Português**
+
+Um CRM simples, para instalar no seu próprio servidor, feito para pequenos negócios que vendem e atendem pelo WhatsApp.
+
+- **Funil em quadro**: arraste os contatos entre as etapas que você define.
+- **Contatos**: busca, etiquetas, anotações e importação de planilha (CSV).
+- **Agenda**: o seu horário de atendimento, horários livres, agendamentos e comparecimento.
+- **Tarefas**: o que a equipe precisa fazer, com prazo e ligado a um contato.
+- **Conversas do WhatsApp**: conecte um número pelo QR code (via [WAHA](https://github.com/devlikeapro/waha)) e converse com os contatos. Quem manda mensagem pela primeira vez vira contato sozinho.
+- Tela em português e inglês, com o nome e a cor da sua empresa.
+
+Esta é a **edição Community**: pequena de propósito, fácil de ler e de rodar. Automações, agentes de IA, campanhas, API oficial do WhatsApp e várias unidades fazem parte da edição comercial.
+
+## Experimente em um minuto (sem banco de dados)
+
+Precisa do Node.js 20 ou mais novo.
+
+```bash
+npm install
+npm run build --workspace server
+PORT=3000 node server/dist/main.js     # modo demonstração: banco em memória com dados de exemplo
+npm run dev:web                        # em outro terminal → http://localhost:5173
+```
+
+O servidor mostra o login de demonstração no terminal (`admin@example.com` / `demo1234`). Os dados somem quando o servidor para.
+
+## Para usar de verdade, com Docker
+
+```bash
+cp .env.example .env      # depois edite: JWT_SECRET, ADMIN_PASSWORD, WAHA_API_KEY, WEBHOOK_SECRET
+docker compose up -d
+```
+
+Abra http://localhost:8080 e entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+Para conectar o WhatsApp, abra **Conversas → WhatsApp → Conectar** e leia o QR code com o celular (WhatsApp → Aparelhos conectados). Sem WhatsApp, apague o serviço `waha` e deixe `WAHA_URL` vazio.
+
+> O WAHA usa o WhatsApp Web, que não é uma API oficial do WhatsApp. Mandar mensagens em massa ou para quem não pediu pode bloquear o número. Use para conversas reais com quem procurou você.
+
+## Configuração
+
+| Variável | Para que serve |
+|---|---|
+| `MONGO_URI` | Conexão com o MongoDB. Vazio = modo demonstração (em memória). |
+| `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Assinatura das sessões e primeiro usuário administrador (criado na primeira execução). |
+| `APP_TIMEZONE` | Fuso horário da empresa (ex.: `America/Sao_Paulo`). Horário de atendimento, horários livres e datas são lidos nele. |
+| `DEFAULT_LANGUAGE` | `pt` ou `en`: nome das etapas padrão do funil na primeira execução. |
+| `WAHA_URL`, `WAHA_API_KEY`, `WAHA_SESSION` | Ponte com o WhatsApp. |
+| `WEBHOOK_SECRET`, `PUBLIC_SERVER_URL` | O WAHA chama `PUBLIC_SERVER_URL/api/webhooks/waha?token=WEBHOOK_SECRET`. |
+
+## Organização do código
+
+```
+server/   API em NestJS + MongoDB (login, contatos e funil, agenda, tarefas, configurações, WhatsApp)
+web/      Tela em React + Vite (pages/; i18n.ts guarda todos os textos em PT e EN)
+```
+
+Testes: `npm test` (os testes do servidor sobem um MongoDB em memória; na primeira vez ele é baixado).
+
+## Licença
+
+Copyright (C) 2026 LKzRA.
+
+O código está sob a **GNU Affero General Public License v3.0 only** ([LICENSE](LICENSE)). Você pode usar, estudar, alterar e compartilhar. Se oferecer uma versão modificada como serviço para outras pessoas, precisa disponibilizar a elas o código da sua versão, sob a mesma licença.
+
+Os nomes e logotipos "CRM Inova" e "CRM Inova Community" **não** fazem parte da licença do código: veja [TRADEMARKS.md](TRADEMARKS.md). Contribuições são bem-vindas nos termos do [CONTRIBUTING.md](CONTRIBUTING.md).

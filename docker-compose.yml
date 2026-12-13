@@ -1,0 +1,35 @@
+# One command: docker compose up -d   →   http://localhost:8080
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+
+  server:
+    build: { context: ., dockerfile: server/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/crm
+    depends_on: [mongo]
+
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:80"]
+    depends_on: [server]
+
+  # WhatsApp gateway (separate project, own license: https://github.com/devlikeapro/waha).
+  # Panel: http://localhost:3003  — remove this service to run without WhatsApp.
+  waha:
+    image: devlikeapro/waha
+    restart: unless-stopped
+    ports: ["3003:3000"]
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      WHATSAPP_API_KEY: ${WAHA_API_KEY}
+    volumes: [waha-data:/app/.sessions]
+
+volumes:
+  mongo-data:
+  waha-data:

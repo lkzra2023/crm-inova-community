@@ -1,0 +1,20 @@
+{
+  "name": "crm-inova-community",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CRM Inova Community — contacts, pipeline, agenda, tasks and WhatsApp chat (PT/EN).",
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace server",
+    "dev:web": "npm run dev --workspace web",
+    "build": "npm run build --workspace server && npm run build --workspace web",
+    "test": "npm test --workspace server && npm test --workspace web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

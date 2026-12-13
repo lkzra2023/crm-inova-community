@@ -1,0 +1,68 @@
+# CRM Inova Community
+
+**English** · [Português](README.pt-BR.md)
+
+A simple, self-hosted CRM for small businesses that sell and serve over WhatsApp.
+
+- **Pipeline board**: drag contacts between stages you define.
+- **Contacts**: search, tags, notes, CSV import.
+- **Agenda**: your own opening hours, free slots, bookings and attendance.
+- **Tasks**: team to-dos, linked to a contact, with due dates.
+- **WhatsApp chat**: connect a number with a QR code (via [WAHA](https://github.com/devlikeapro/waha)) and talk to contacts. New people who message you become contacts automatically.
+- Portuguese and English interface. Your logo color and company name.
+
+This is the **Community edition**: small on purpose, easy to read and to run. Automations, AI agents, campaigns, the official WhatsApp API and multi-unit features are part of the commercial edition.
+
+## Try it in one minute (no database needed)
+
+Requires Node.js 20+.
+
+```bash
+npm install
+npm run build --workspace server
+PORT=3000 node server/dist/main.js     # demo mode: in-memory database with sample data
+npm run dev:web                        # in another terminal → http://localhost:5173
+```
+
+The server prints the demo login in the terminal (`admin@example.com` / `demo1234`). Demo data is lost when the server stops.
+
+## Run for real with Docker
+
+```bash
+cp .env.example .env      # then edit: JWT_SECRET, ADMIN_PASSWORD, WAHA_API_KEY, WEBHOOK_SECRET
+docker compose up -d
+```
+
+Open http://localhost:8080 and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+To connect WhatsApp, open **Conversations → WhatsApp → Connect** and scan the QR code with the phone (WhatsApp → Linked devices). Without WhatsApp, remove the `waha` service and leave `WAHA_URL` empty.
+
+> WAHA uses WhatsApp Web, which is not an official WhatsApp API. Sending bulk or unsolicited messages can get a number banned. Use it for real conversations with people who contacted you.
+
+## Configuration
+
+| Variable | What it does |
+|---|---|
+| `MONGO_URI` | MongoDB connection. Empty = demo mode (in-memory). |
+| `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Session signing and the first admin user (created on first run). |
+| `APP_TIMEZONE` | Business time zone (e.g. `America/Sao_Paulo`). Opening hours, slots and dates are read in it. |
+| `DEFAULT_LANGUAGE` | `pt` or `en`: names of the default pipeline stages on first run. |
+| `WAHA_URL`, `WAHA_API_KEY`, `WAHA_SESSION` | WhatsApp gateway. |
+| `WEBHOOK_SECRET`, `PUBLIC_SERVER_URL` | WAHA calls `PUBLIC_SERVER_URL/api/webhooks/waha?token=WEBHOOK_SECRET`. |
+
+## Project layout
+
+```
+server/   NestJS + MongoDB API (auth, contacts & pipeline, agenda, tasks, settings, WhatsApp)
+web/      React + Vite interface (pages/, i18n.ts holds every text in PT and EN)
+```
+
+Tests: `npm test` (server tests start an in-memory MongoDB; the first run downloads it).
+
+## License
+
+Copyright (C) 2026 LKzRA.
+
+The code is licensed under the **GNU Affero General Public License v3.0 only** ([LICENSE](LICENSE)). You may use, study, change and share it. If you run a modified version as a service for other people, you must offer them the source code of your version under the same license.
+
+The names and logos "CRM Inova" and "CRM Inova Community" are **not** covered by the code license: see [TRADEMARKS.md](TRADEMARKS.md). Contributions are welcome under the terms in [CONTRIBUTING.md](CONTRIBUTING.md).
