@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Building2, KeyRound, Kanban, Plus, Trash2, Users, Zap } from "lucide-react";
 import { FormEvent, ReactNode, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api, useLoad } from "../api";
 import { Key, t } from "../i18n";
 import { Avatar, Badge, confirmDialog, isAdmin, Modal, PageHead, Settings, Stage, TeamUser, toast, toastError, useApp } from "../ui";
@@ -329,7 +330,9 @@ const TABS: [TabId, Key, ReactNode][] = [
 ];
 
 export function SettingsPage() {
-  const [tab, setTab] = useState<TabId>("company");
+  const [params, setParams] = useSearchParams();
+  const tab = (TABS.some(([id]) => id === params.get("tab")) ? params.get("tab") : "company") as TabId;
+  const setTab = (id: TabId) => setParams({ tab: id }, { replace: true });
   return (
     <>
       <PageHead title={t("settings.title")} subtitle={t("settings.subtitle")} />
