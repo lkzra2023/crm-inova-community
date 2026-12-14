@@ -17,6 +17,8 @@ import { z } from "zod";
 import { config } from "../common/config";
 import { objectIdPattern, ZodPipe } from "../common/zod.pipe";
 import { SettingsService } from "../settings/settings";
+import { ActivityService } from "../activity/activity";
+import { AuthUser, CurrentUser } from "../auth/auth";
 import { freeSlots } from "./slots";
 
 @Schema({ collection: "appointments", timestamps: true })
@@ -53,6 +55,7 @@ export class AgendaService {
   constructor(
     @InjectModel(Appointment.name) private readonly appointments: Model<Appointment>,
     private readonly settings: SettingsService,
+    private readonly activity: ActivityService,
   ) {}
 
   /** Appointments in the range (default: from now to 7 days ahead), with the contact name. */
@@ -86,14 +89,17 @@ export class AgendaService {
     if (clash) throw new ConflictException("This time is already taken.");
   }
 
-  async create(input: z.infer<typeof createInput>) {
+  async create(input: z.infer<typeof createInput>, actor?: AuthUser) {
     const s = await this.settings.get();
     const endsAt = input.endsAt ?? new Date(input.startsAt.getTime() + s.slotMinutes * 60_000);
     await this.assertFree(input.startsAt, endsAt);
-    return this.appointments.create({ ...input, contactId: new Types.ObjectId(input.contactId), endsAt });
+    const appt = await this.appointments.create({ ...input, contactId: new Types.ObjectId(input.contactId), endsAt });
+    // History text: "booked|<instant>|<title>"; the screen formats the date in the business time zone.
+    await this.activity.log(input.contactId, "appointment", `booked|${input.startsAt.toISOString()}|${input.title ?? ""}`, actor);
+    return appt;
   }
 
-  async update(appointmentId: string, input: z.infer<typeof updateInput>) {
+  async update(appointmentId: string, input: z.infer<typeof updateInput>, actor?: AuthUser) {
     const current = await this.appointments.findById(appointmentId).lean();
     if (!current) throw new NotFoundException("Appointment not found.");
     if (input.startsAt || input.endsAt) {
@@ -102,7 +108,11 @@ export class AgendaService {
       input.endsAt = input.endsAt ?? new Date(startsAt.getTime() + length);
       await this.assertFree(startsAt, input.endsAt, appointmentId);
     }
-    return this.appointments.findByIdAndUpdate(appointmentId, input, { new: true }).lean();
+    const updated = await this.appointments.findByIdAndUpdate(appointmentId, input, { new: true }).lean();
+    if (updated && input.status && input.status !== current.status) {
+      await this.activity.log(current.contactId, "appointment", `${input.status}|${updated.startsAt.toISOString()}|${updated.title}`, actor);
+    }
+    return updated;
   }
 
   async remove(appointmentId: string) {
@@ -128,11 +138,15 @@ export class AgendaController {
   @Get("contact/:id") forContact(@Param("id", new ZodPipe(id)) contactId: string) {
     return this.agenda.forContact(contactId);
   }
-  @Post() create(@Body(new ZodPipe(createInput)) body: z.infer<typeof createInput>) {
-    return this.agenda.create(body);
+  @Post() create(@CurrentUser() me: AuthUser, @Body(new ZodPipe(createInput)) body: z.infer<typeof createInput>) {
+    return this.agenda.create(body, me);
   }
-  @Patch(":id") update(@Param("id", new ZodPipe(id)) appointmentId: string, @Body(new ZodPipe(updateInput)) body: z.infer<typeof updateInput>) {
-    return this.agenda.update(appointmentId, body);
+  @Patch(":id") update(
+    @CurrentUser() me: AuthUser,
+    @Param("id", new ZodPipe(id)) appointmentId: string,
+    @Body(new ZodPipe(updateInput)) body: z.infer<typeof updateInput>,
+  ) {
+    return this.agenda.update(appointmentId, body, me);
   }
   @Delete(":id") remove(@Param("id", new ZodPipe(id)) appointmentId: string) {
     return this.agenda.remove(appointmentId);

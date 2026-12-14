@@ -3,6 +3,8 @@ import { InjectModel, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { z } from "zod";
 import { objectIdPattern, ZodPipe } from "../common/zod.pipe";
+import { ActivityService } from "../activity/activity";
+import { AuthUser, CurrentUser } from "../auth/auth";
 
 @Schema({ collection: "tasks", timestamps: true })
 export class Task {
@@ -25,7 +27,10 @@ type TaskInput = z.infer<typeof taskInput>;
 
 @Injectable()
 export class TasksService {
-  constructor(@InjectModel(Task.name) private readonly tasks: Model<Task>) {}
+  constructor(
+    @InjectModel(Task.name) private readonly tasks: Model<Task>,
+    private readonly activity: ActivityService,
+  ) {}
 
   /** Open tasks first (oldest due date on top), then the last 50 done. */
   async list(contactId?: string) {
@@ -45,7 +50,7 @@ export class TasksService {
     });
   }
 
-  async update(taskId: string, input: Partial<TaskInput>) {
+  async update(taskId: string, input: Partial<TaskInput>, actor?: AuthUser) {
     const $set: Record<string, unknown> = {};
     const $unset: Record<string, 1> = {};
     if (input.title !== undefined) $set.title = input.title;
@@ -60,6 +65,7 @@ export class TasksService {
     }
     const task = await this.tasks.findByIdAndUpdate(taskId, { $set, $unset }, { new: true }).lean();
     if (!task) throw new NotFoundException("Task not found.");
+    if (input.done === true && task.contactId) await this.activity.log(task.contactId, "task", task.title, actor);
     return task;
   }
 
@@ -79,8 +85,12 @@ export class TasksController {
   @Post() create(@Body(new ZodPipe(taskInput)) body: TaskInput) {
     return this.tasks.create(body);
   }
-  @Patch(":id") update(@Param("id", new ZodPipe(id)) taskId: string, @Body(new ZodPipe(taskInput.partial())) body: Partial<TaskInput>) {
-    return this.tasks.update(taskId, body);
+  @Patch(":id") update(
+    @CurrentUser() me: AuthUser,
+    @Param("id", new ZodPipe(id)) taskId: string,
+    @Body(new ZodPipe(taskInput.partial())) body: Partial<TaskInput>,
+  ) {
+    return this.tasks.update(taskId, body, me);
   }
   @Delete(":id") remove(@Param("id", new ZodPipe(id)) taskId: string) {
     return this.tasks.remove(taskId);

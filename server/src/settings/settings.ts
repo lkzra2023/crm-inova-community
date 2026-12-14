@@ -4,6 +4,7 @@ import { Model } from "mongoose";
 import { z } from "zod";
 import { config } from "../common/config";
 import { ZodPipe } from "../common/zod.pipe";
+import { assertAdmin, AuthUser, CurrentUser } from "../auth/auth";
 
 /** One document: the business profile (name, color, opening hours). */
 @Schema({ collection: "settings", timestamps: true })
@@ -15,6 +16,8 @@ export class Settings {
   @Prop({ type: String, default: "08:00" }) opensAt: string;
   @Prop({ type: String, default: "18:00" }) closesAt: string;
   @Prop({ type: Number, default: 60 }) slotMinutes: number;
+  /** ISO 4217 code used to show deal values. */
+  @Prop({ type: String, default: "BRL" }) currency: string;
 }
 export const SettingsSchema = SchemaFactory.createForClass(Settings);
 
@@ -27,6 +30,7 @@ const settingsInput = z
     opensAt: hhmm,
     closesAt: hhmm,
     slotMinutes: z.number().int().min(10).max(480),
+    currency: z.enum(["BRL", "USD", "EUR"]),
   })
   .partial();
 
@@ -56,7 +60,8 @@ export class SettingsController {
   @Get() get() {
     return this.settings.get();
   }
-  @Patch() update(@Body(new ZodPipe(settingsInput)) body: z.infer<typeof settingsInput>) {
+  @Patch() update(@CurrentUser() me: AuthUser, @Body(new ZodPipe(settingsInput)) body: z.infer<typeof settingsInput>) {
+    assertAdmin(me);
     return this.settings.update(body);
   }
 }

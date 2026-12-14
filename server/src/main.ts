@@ -14,6 +14,7 @@ async function bootstrap() {
   let jwtSecret = config.jwtSecret;
   let adminPassword = config.adminPassword;
   const demo = !mongoUri;
+  config.demoMode = demo;
   if (demo) {
     // Demo mode: no database configured. Data lives in memory and is lost when the server stops.
     const { MongoMemoryServer } = await import("mongodb-memory-server");

@@ -4,12 +4,14 @@
 
 A simple, self-hosted CRM for small businesses that sell and serve over WhatsApp.
 
-- **Pipeline board**: drag contacts between stages you define.
-- **Contacts**: search, tags, notes, CSV import.
+- **Home dashboard**: new contacts, unanswered chats, late tasks, deals won this month and today's agenda.
+- **Pipeline board**: drag contacts between stages you define, with the deal value per card and the total per stage. Moving to a "lost" stage asks for the reason.
+- **Contacts**: search, tags, owner, CSV import, and a full history per contact (notes, stage changes, bookings, tasks and messages).
 - **Agenda**: your own opening hours, free slots, bookings and attendance.
 - **Tasks**: team to-dos, linked to a contact, with due dates.
-- **WhatsApp chat**: connect a number with a QR code (via [WAHA](https://github.com/devlikeapro/waha)) and talk to contacts. New people who message you become contacts automatically.
-- Portuguese and English interface. Your logo color and company name.
+- **Team**: admins and agents, an owner per contact and a "only mine" filter.
+- **WhatsApp chat**: quick replies (type `/`), connect a number with a QR code (via [WAHA](https://github.com/devlikeapro/waha)) and talk to contacts. New people who message you become contacts automatically.
+- Portuguese and English interface, light and dark mode, your company name, color and currency.
 
 This is the **Community edition**: small on purpose, easy to read and to run. Automations, AI agents, campaigns, the official WhatsApp API and multi-unit features are part of the commercial edition.
 

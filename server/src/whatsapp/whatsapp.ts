@@ -16,7 +16,7 @@ import {
 import { InjectModel, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { z } from "zod";
-import { Public } from "../auth/auth";
+import { assertAdmin, AuthUser, CurrentUser, Public } from "../auth/auth";
 import { config } from "../common/config";
 import { objectIdPattern, ZodPipe } from "../common/zod.pipe";
 import { CrmService, normalizePhone, searchFilter } from "../crm/crm";
@@ -215,13 +215,15 @@ export class WhatsappController {
   @Get("whatsapp/status") status() {
     return this.wa.status();
   }
-  @Post("whatsapp/start") start() {
+  @Post("whatsapp/start") start(@CurrentUser() me: AuthUser) {
+    assertAdmin(me);
     return this.wa.start();
   }
   @Get("whatsapp/qr") qr() {
     return this.wa.qr();
   }
-  @Post("whatsapp/logout") logout() {
+  @Post("whatsapp/logout") logout(@CurrentUser() me: AuthUser) {
+    assertAdmin(me);
     return this.wa.logout();
   }
 

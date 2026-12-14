@@ -88,6 +88,35 @@ describe("API", () => {
     expect(after.done).toHaveLength(0);
   });
 
+  it("sums deal values per stage, asks a reason to lose and keeps the history", async () => {
+    const stages = (await api("GET", "/stages")).body;
+    const lost = stages.find((s: { kind: string }) => s.kind === "lost");
+    const c = (await api("POST", "/contacts", { name: "Valued", value: 1500 })).body;
+    const board = (await api("GET", "/pipeline/board?search=Valued")).body;
+    expect(board.stages[0].value).toBe(1500);
+
+    expect((await api("PATCH", `/contacts/${c._id}/stage`, { stageId: lost._id })).status).toBe(400);
+    const moved = await api("PATCH", `/contacts/${c._id}/stage`, { stageId: lost._id, lostReason: "Price" });
+    expect(moved.body.lostReason).toBe("Price");
+
+    await api("POST", `/contacts/${c._id}/notes`, { text: "Called, no answer" });
+    const kinds = (await api("GET", `/contacts/${c._id}/timeline`)).body.map((i: { kind: string }) => i.kind);
+    expect(kinds).toEqual(["note", "stage", "created"]);
+  });
+
+  it("lets only administrators manage the team and settings", async () => {
+    const created = await api("POST", "/users", { name: "Agent", email: "agent@example.com", password: "agent123" });
+    expect(created.status).toBe(201);
+    const adminToken = token;
+    token = (await api("POST", "/auth/login", { email: "agent@example.com", password: "agent123" }, false)).body.token;
+    expect((await api("POST", "/users", { name: "X", email: "x@example.com", password: "xxxxxx" })).status).toBe(403);
+    expect((await api("PATCH", "/settings", { companyName: "Nope" })).status).toBe(403);
+    expect((await api("GET", "/quick-replies")).status).toBe(200);
+    token = adminToken;
+    await api("PATCH", `/users/${created.body._id}`, { active: false });
+    expect((await api("POST", "/auth/login", { email: "agent@example.com", password: "agent123" }, false)).status).toBe(401);
+  });
+
   it("refuses the WhatsApp webhook without the shared secret", async () => {
     const res = await api("POST", "/webhooks/waha?token=x", { event: "message.any", payload: {} }, false);
     expect(res.status).toBe(403);

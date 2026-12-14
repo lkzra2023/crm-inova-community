@@ -2,6 +2,10 @@ import { Controller, Get, Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { MongooseModule } from "@nestjs/mongoose";
+import { config } from "./common/config";
+import { Activity, ActivitySchema, ActivityService } from "./activity/activity";
+import { DashboardController } from "./dashboard/dashboard";
+import { QuickRepliesController, QuickReply, QuickReplySchema } from "./quick-replies/quick-replies";
 import { AgendaController, AgendaService, Appointment, AppointmentSchema } from "./agenda/agenda";
 import { AuthController, AuthGuard, Public, User, UserSchema } from "./auth/auth";
 import { CrmController, CrmService } from "./crm/crm";
@@ -23,7 +27,7 @@ class HealthController {
   @Public()
   @Get()
   health() {
-    return { ok: true };
+    return { ok: true, demo: config.demoMode };
   }
 }
 
@@ -44,6 +48,8 @@ export class AppModule {
           { name: Settings.name, schema: SettingsSchema },
           { name: Conversation.name, schema: ConversationSchema },
           { name: Message.name, schema: MessageSchema },
+          { name: Activity.name, schema: ActivitySchema },
+          { name: QuickReply.name, schema: QuickReplySchema },
         ]),
         JwtModule.register({ global: true, secret: jwtSecret, signOptions: { expiresIn: "7d" } }),
       ],
@@ -55,9 +61,12 @@ export class AppModule {
         TasksController,
         SettingsController,
         WhatsappController,
+        QuickRepliesController,
+        DashboardController,
       ],
       providers: [
         { provide: APP_GUARD, useClass: AuthGuard },
+        ActivityService,
         CrmService,
         AgendaService,
         TasksService,

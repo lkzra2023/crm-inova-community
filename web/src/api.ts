@@ -88,6 +88,22 @@ export function getTimeZone() {
 
 const locale = () => (getLang() === "pt" ? "pt-BR" : "en-US");
 
+let currency = "BRL";
+export function setCurrency(code: string) {
+  currency = code;
+}
+/** Deal value in the business currency; whole amounts without cents. */
+export function fmtMoney(value?: number | null): string {
+  if (value == null) return "";
+  return new Intl.NumberFormat(locale(), { style: "currency", currency, maximumFractionDigits: value % 1 ? 2 : 0 }).format(value);
+}
+
+/** Whole days between an instant and now. */
+export function daysSince(iso?: string | null): number {
+  if (!iso) return 0;
+  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
+}
+
 export function fmtDateTime(iso?: string | Date | null): string {
   if (!iso) return "—";
   return new Intl.DateTimeFormat(locale(), { timeZone, dateStyle: "short", timeStyle: "short" }).format(new Date(iso));

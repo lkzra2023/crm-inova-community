@@ -14,6 +14,8 @@ export const config = {
   /** Shared secret WAHA sends back on the webhook URL (`?token=`). */
   webhookSecret: process.env.WEBHOOK_SECRET ?? "",
   /** Public URL WAHA uses to reach this server's webhook. */
+  /** True when running without a database (set at startup). */
+  demoMode: false,
   publicServerUrl: (process.env.PUBLIC_SERVER_URL ?? "http://server:3000").replace(/\/$/, ""),
 };
 

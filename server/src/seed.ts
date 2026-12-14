@@ -5,6 +5,7 @@ import { Appointment } from "./agenda/agenda";
 import { hashPassword, User } from "./auth/auth";
 import { Contact, Stage } from "./crm/crm.schemas";
 import { Task } from "./tasks/tasks";
+import { QuickReply } from "./quick-replies/quick-replies";
 import { config } from "./common/config";
 import { addDays, localDateKey, zonedToInstant } from "./common/timezone";
 
@@ -37,24 +38,58 @@ export async function seed(app: INestApplication, opts: { email: string; passwor
   }
   if (!(await stages.exists({}))) {
     const list = STAGES[opts.lang === "en" ? "en" : "pt"];
-    await stages.insertMany(list.map(([name, color], order) => ({ name, color, order })));
+    const kinds = ["open", "open", "open", "won", "lost"];
+    await stages.insertMany(list.map(([name, color], order) => ({ name, color, order, kind: kinds[order] })));
+    const pt = opts.lang !== "en";
+    await app.get<Model<QuickReply>>(getModelToken(QuickReply.name)).insertMany(
+      pt
+        ? [
+            { title: "Saudação", text: "Olá, {nome}! Tudo bem? Como posso ajudar?" },
+            { title: "Horário", text: "Atendemos de segunda a sexta, das 8h às 18h." },
+            { title: "Obrigado", text: "Obrigado pelo contato, {nome}! Qualquer dúvida é só chamar." },
+          ]
+        : [
+            { title: "Greeting", text: "Hi {name}! How can I help you?" },
+            { title: "Hours", text: "We are open Monday to Friday, 8am to 6pm." },
+            { title: "Thanks", text: "Thanks for reaching out, {name}! Let us know if you need anything." },
+          ],
+    );
   }
   if (!opts.demo) return;
+  const pt = opts.lang !== "en";
 
   const contacts = app.get<Model<Contact>>(getModelToken(Contact.name));
   if (await contacts.exists({})) return;
   const all = await stages.find().sort({ order: 1 }).lean();
-  const pt = opts.lang !== "en";
+  const agent = await users.create({
+    name: pt ? "Júlia Atendimento" : "Julia Support",
+    email: "equipe@example.com",
+    passwordHash: await hashPassword("demo1234"),
+    role: "agent",
+  });
+  const admin = await users.findOne({ role: "admin" }).lean();
+  const day = 86_400_000;
   const people = [
-    ["Ana Souza", "5511990000001", 0],
-    ["Bruno Lima", "5511990000002", 0],
-    ["Carla Mendes", "5511990000003", 1],
-    ["Diego Alves", "5511990000004", 1],
-    ["Elisa Rocha", "5511990000005", 2],
-    ["Fábio Nunes", "5511990000006", 3],
+    ["Ana Souza", "5511990000001", 0, 1200, admin?._id, ["site"], 0],
+    ["Bruno Lima", "5511990000002", 0, undefined, undefined, ["indicação"], 1],
+    ["Carla Mendes", "5511990000003", 1, 3500, agent._id, ["instagram", "vip"], 3],
+    ["Diego Alves", "5511990000004", 1, 800, agent._id, [], 5],
+    ["Elisa Rocha", "5511990000005", 2, 5400, admin?._id, ["site"], 8],
+    ["Fábio Nunes", "5511990000006", 3, 2900, agent._id, ["indicação"], 12],
+    ["Gabriela Prado", "5511990000007", 2, 2100, agent._id, [], 6],
+    ["Henrique Dias", "5511990000008", 4, 1500, admin?._id, [], 9],
   ] as const;
   const created = await contacts.insertMany(
-    people.map(([name, phone, stage]) => ({ name, phone, stageId: all[stage]._id, stageEnteredAt: new Date(), tags: [] })),
+    people.map(([name, phone, stage, value, ownerId, tags, ago]) => ({
+      name,
+      phone,
+      stageId: all[stage]._id,
+      stageEnteredAt: new Date(Date.now() - ago * day),
+      value,
+      ownerId,
+      tags,
+      lostReason: stage === 4 ? (pt ? "Achou caro" : "Too expensive") : undefined,
+    })),
   );
   const tasks = app.get<Model<Task>>(getModelToken(Task.name));
   await tasks.insertMany([

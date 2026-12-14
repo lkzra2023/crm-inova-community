@@ -4,12 +4,14 @@
 
 Um CRM simples, para instalar no seu próprio servidor, feito para pequenos negócios que vendem e atendem pelo WhatsApp.
 
-- **Funil em quadro**: arraste os contatos entre as etapas que você define.
-- **Contatos**: busca, etiquetas, anotações e importação de planilha (CSV).
+- **Tela inicial**: contatos novos, conversas sem resposta, tarefas atrasadas, ganhos do mês e a agenda de hoje.
+- **Funil em quadro**: arraste os contatos entre as etapas que você define, com o valor da negociação em cada card e o total por etapa. Mover para uma etapa de perda pede o motivo.
+- **Contatos**: busca, etiquetas, responsável, importação de planilha (CSV) e o histórico completo de cada um (anotações, mudanças de etapa, agendamentos, tarefas e mensagens).
 - **Agenda**: o seu horário de atendimento, horários livres, agendamentos e comparecimento.
 - **Tarefas**: o que a equipe precisa fazer, com prazo e ligado a um contato.
-- **Conversas do WhatsApp**: conecte um número pelo QR code (via [WAHA](https://github.com/devlikeapro/waha)) e converse com os contatos. Quem manda mensagem pela primeira vez vira contato sozinho.
-- Tela em português e inglês, com o nome e a cor da sua empresa.
+- **Equipe**: administradores e atendentes, um responsável por contato e o filtro "Só os meus".
+- **Conversas do WhatsApp**: respostas rápidas (digite `/`), conecte um número pelo QR code (via [WAHA](https://github.com/devlikeapro/waha)) e converse com os contatos. Quem manda mensagem pela primeira vez vira contato sozinho.
+- Tela em português e inglês, modo claro e escuro, com o nome, a cor e a moeda da sua empresa.
 
 Esta é a **edição Community**: pequena de propósito, fácil de ler e de rodar. Automações, agentes de IA, campanhas, API oficial do WhatsApp e várias unidades fazem parte da edição comercial.
 
