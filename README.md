@@ -1,5 +1,7 @@
 # CRM Inova Community
 
+[![CI](https://github.com/lkzra2023/crm-inova-community/actions/workflows/ci.yml/badge.svg)](https://github.com/lkzra2023/crm-inova-community/actions/workflows/ci.yml) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md) [![good first issues](https://img.shields.io/github/issues/lkzra2023/crm-inova-community/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/lkzra2023/crm-inova-community/labels/good%20first%20issue)
+
 **English** · [Português](README.pt-BR.md)
 
 A simple, self-hosted CRM for small businesses that sell and serve over WhatsApp.
@@ -60,6 +62,25 @@ web/      React + Vite interface (pages/, i18n.ts holds every text in PT and EN)
 ```
 
 Tests: `npm test` (server tests start an in-memory MongoDB; the first run downloads it).
+
+## Community
+
+This is a project made to **help people**: small businesses that need a CRM without paying per user, and people who want to learn by working on real code.
+
+- **Questions or ideas?** Start a conversation in [Discussions](https://github.com/lkzra2023/crm-inova-community/discussions).
+- **Want to help?** Pick a [`good first issue`](https://github.com/lkzra2023/crm-inova-community/labels/good%20first%20issue) and read the [contributing guide](CONTRIBUTING.md). First-time contributors are welcome, and we review with patience.
+- **Found a bug?** Open an [issue](https://github.com/lkzra2023/crm-inova-community/issues/new/choose). **Security problem?** See [SECURITY.md](SECURITY.md).
+- Everyone follows the [code of conduct](CODE_OF_CONDUCT.md). What changes in each version: [CHANGELOG.md](CHANGELOG.md).
+
+### Roadmap
+
+Ideas for the next versions (each one is a good place to start):
+
+- [ ] Spanish translation
+- [ ] Export contacts to CSV
+- [ ] Screenshots and a short video in this README
+- [ ] "Load more" in long pipeline columns
+- [ ] More tests for the contact history
 
 ## Credits
 

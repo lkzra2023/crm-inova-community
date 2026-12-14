@@ -1,0 +1,46 @@
+name: Erro / Bug
+description: Algo não funciona como deveria. / Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar! **Não cole dados reais** (telefones, conversas, nomes de clientes). Falha de segurança? Use a aba *Security*, não uma issue.
+        Thanks for reporting! **Do not paste real data.** Security issue? Use the *Security* tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para repetir / Steps to reproduce
+      placeholder: |
+        1. Abrir o Funil
+        2. Arrastar um contato para "Perdido"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava? / What did you expect?
+  - type: dropdown
+    id: install
+    attributes:
+      label: Como está rodando? / How are you running it?
+      options:
+        - Demonstração (npm run dev) / Demo
+        - Docker
+        - Outro / Other
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit / Version or commit
+      placeholder: 0.1.0
+  - type: textarea
+    id: extra
+    attributes:
+      label: Prints ou mensagens de erro / Screenshots or error messages

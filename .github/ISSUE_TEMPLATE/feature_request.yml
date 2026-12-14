@@ -1,0 +1,21 @@
+name: Sugestão / Feature request
+description: Uma ideia para melhorar o CRM. / An idea to improve the CRM.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve? / What problem does it solve?
+      description: Conte a situação do dia a dia. / Describe the real-world situation.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Como você imagina? / How do you picture it?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Ajuda / Help
+      options:
+        - label: Quero tentar fazer esta mudança. / I'd like to try building this.

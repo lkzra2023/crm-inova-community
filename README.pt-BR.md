@@ -1,5 +1,7 @@
 # CRM Inova Community
 
+[![CI](https://github.com/lkzra2023/crm-inova-community/actions/workflows/ci.yml/badge.svg)](https://github.com/lkzra2023/crm-inova-community/actions/workflows/ci.yml) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md) [![good first issues](https://img.shields.io/github/issues/lkzra2023/crm-inova-community/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/lkzra2023/crm-inova-community/labels/good%20first%20issue)
+
 [English](README.md) · **Português**
 
 Um CRM simples, para instalar no seu próprio servidor, feito para pequenos negócios que vendem e atendem pelo WhatsApp.
@@ -60,6 +62,25 @@ web/      Tela em React + Vite (pages/; i18n.ts guarda todos os textos em PT e E
 ```
 
 Testes: `npm test` (os testes do servidor sobem um MongoDB em memória; na primeira vez ele é baixado).
+
+## Comunidade
+
+Este é um projeto feito para **ajudar pessoas**: pequenos negócios que precisam de um CRM sem pagar por usuário, e quem quer aprender programando num código de verdade.
+
+- **Dúvidas ou ideias?** Abra uma conversa em [Discussions](https://github.com/lkzra2023/crm-inova-community/discussions).
+- **Quer ajudar?** Escolha uma [`good first issue`](https://github.com/lkzra2023/crm-inova-community/labels/good%20first%20issue) e leia o [guia de contribuição](CONTRIBUTING.md). Quem nunca contribuiu é bem-vindo, e revisamos com paciência.
+- **Achou um erro?** Abra uma [issue](https://github.com/lkzra2023/crm-inova-community/issues/new/choose). **Problema de segurança?** Veja o [SECURITY.md](SECURITY.md).
+- Todo mundo segue o [código de conduta](CODE_OF_CONDUCT.md). O que muda em cada versão: [CHANGELOG.md](CHANGELOG.md).
+
+### Roteiro
+
+Ideias para as próximas versões (cada uma é um bom lugar para começar):
+
+- [ ] Tradução para espanhol
+- [ ] Exportar contatos em CSV
+- [ ] Prints e um vídeo curto neste README
+- [ ] "Carregar mais" nas colunas longas do funil
+- [ ] Mais testes para o histórico do contato
 
 ## Autoria
 
