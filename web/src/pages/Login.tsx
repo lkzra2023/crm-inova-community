@@ -1,7 +1,10 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { CalendarDays, Kanban, MessageCircle } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { api, setSession, SessionUser, useLoad } from "../api";
 import { t } from "../i18n";
+import { Credits } from "../ui";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -60,6 +63,7 @@ export function Login() {
           {error && <p className="error">{error}</p>}
           <button className="btn primary" disabled={busy} style={{ height: 40 }}>{t("login.submit")}</button>
           {health?.demo && <p className="help">{t("login.demoHint")}</p>}
+          <Credits />
         </form>
       </div>
     </div>

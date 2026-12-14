@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { AlertTriangle, CalendarDays, MessageCircle, Trophy, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { fmtMoney, fmtTime, useLoad } from "../api";

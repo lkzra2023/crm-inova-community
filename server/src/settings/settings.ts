@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { BadRequestException, Body, Controller, Get, Injectable, Patch } from "@nestjs/common";
 import { InjectModel, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Model } from "mongoose";

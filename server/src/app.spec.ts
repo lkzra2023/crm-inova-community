@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
@@ -78,7 +80,7 @@ describe("API", () => {
   });
 
   it("creates and completes a task; deleting the contact removes its tasks", async () => {
-    const contact = (await api("POST", "/contacts", { name: "Pedro" })).body;
+    const contact = (await api("POST", "/contacts", { name: "Carlos" })).body;
     const task = (await api("POST", "/tasks", { title: "Call back", contactId: contact._id })).body;
     await api("PATCH", `/tasks/${task._id}`, { done: true });
     const list = (await api("GET", `/tasks?contactId=${contact._id}`)).body;

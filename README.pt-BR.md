@@ -61,6 +61,12 @@ web/      Tela em React + Vite (pages/; i18n.ts guarda todos os textos em PT e E
 
 Testes: `npm test` (os testes do servidor sobem um MongoDB em memória; na primeira vez ele é baixado).
 
+## Autoria
+
+O **CRM Inova Community** foi criado e é mantido por **LKzRA** ([github.com/lkzra2023](https://github.com/lkzra2023)). É a edição livre e básica do **CRM Inova**, escrita do zero para este repositório.
+
+Manter o crédito faz parte da licença: o aviso de autoria no topo dos arquivos de código e a linha de créditos da tela de entrada e do menu do usuário ("CRM Inova Community · © LKzRA", com link para o código-fonte) devem continuar nas cópias e nas versões modificadas, como diz o arquivo [NOTICE](NOTICE), com base na seção 7(b) da AGPL-3.0.
+
 ## Licença
 
 Copyright (C) 2026 LKzRA.

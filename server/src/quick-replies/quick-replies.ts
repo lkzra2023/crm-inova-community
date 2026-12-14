@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post } from "@nestjs/common";
 import { InjectModel, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Model } from "mongoose";

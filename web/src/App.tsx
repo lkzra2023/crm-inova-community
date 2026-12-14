@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import {
   Bell,
   CalendarDays,
@@ -30,7 +32,7 @@ import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { SettingsPage } from "./pages/Settings";
 import { Tasks } from "./pages/Tasks";
-import { AppContext, AppState, Avatar, ConfirmHost, Contact, Settings, TeamUser, Toasts } from "./ui";
+import { AppContext, AppState, Avatar, ConfirmHost, Contact, Credits, Settings, TeamUser, Toasts } from "./ui";
 
 const THEME = "crm-inova-community:theme";
 const PINNED = "crm-inova-community:menu-pinned";
@@ -358,6 +360,7 @@ function Shell() {
                   <button className="menu-item danger" onClick={() => setSession(null)}>
                     <LogOut size={16} /> {t("nav.logout")}
                   </button>
+                  <Credits />
                 </>
               )}
             </Dropdown>

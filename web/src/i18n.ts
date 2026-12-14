@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { useSyncExternalStore } from "react";
 
 /** Every text on screen lives here, in both languages. Add a key to both or the test fails. */
@@ -15,6 +17,8 @@ const pt = {
   "nav.theme": "Tema escuro",
   "nav.work": "Trabalho",
   "nav.manage": "Gestão",
+  "about.license": "Software livre (AGPL-3.0), sem garantia",
+  "about.source": "Código-fonte",
   "nav.pin": "Fixar menu aberto",
   "nav.unpin": "Recolher menu",
   "nav.menu": "Abrir menu",
@@ -235,6 +239,8 @@ const en: Dict = {
   "nav.theme": "Dark theme",
   "nav.work": "Work",
   "nav.manage": "Manage",
+  "about.license": "Free software (AGPL-3.0), no warranty",
+  "about.source": "Source code",
   "nav.pin": "Keep menu open",
   "nav.unpin": "Collapse menu",
   "nav.menu": "Open menu",

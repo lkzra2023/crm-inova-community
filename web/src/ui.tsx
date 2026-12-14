@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { X } from "lucide-react";
 import { createContext, FormEvent, ReactNode, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { api, SessionUser } from "./api";
@@ -89,6 +91,19 @@ export const STATUS_TONE: Record<Appointment["status"], string> = {
 };
 
 // ---------- Small building blocks ----------
+
+/** Where the source of this version is. A modified version must point to its own source (AGPL-3.0, section 13). */
+export const SOURCE_URL = "https://github.com/lkzra2023/crm-inova-community";
+
+/** Credits and legal notice. Keep it: it is the attribution required in NOTICE (AGPL-3.0, section 7(b)). */
+export function Credits() {
+  return (
+    <p className="credits">
+      CRM Inova Community · © LKzRA · {t("about.license")} ·{" "}
+      <a href={SOURCE_URL} target="_blank" rel="noreferrer">{t("about.source")}</a>
+    </p>
+  );
+}
 
 export function PageHead({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (

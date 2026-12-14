@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { CalendarDays, CalendarPlus, Clock } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";

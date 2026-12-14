@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { getLang } from "./i18n";
 

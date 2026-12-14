@@ -61,6 +61,12 @@ web/      React + Vite interface (pages/, i18n.ts holds every text in PT and EN)
 
 Tests: `npm test` (server tests start an in-memory MongoDB; the first run downloads it).
 
+## Credits
+
+**CRM Inova Community** is created and maintained by **LKzRA** ([github.com/lkzra2023](https://github.com/lkzra2023)). It is the free, basic edition of **CRM Inova**, written from scratch for this repository.
+
+Keeping the credit is part of the license: the author notice at the top of the source files and the credits line on the sign-in screen and in the user menu ("CRM Inova Community · © LKzRA", with a link to the source code) must stay in copies and in modified versions, as set out in [NOTICE](NOTICE) under section 7(b) of the AGPL-3.0.
+
 ## License
 
 Copyright (C) 2026 LKzRA.

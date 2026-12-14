@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 /** Reads a simple CSV (comma or semicolon). First line is the header. */
 export function parseCsv(text: string): { name: string; phone?: string; email?: string }[] {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());

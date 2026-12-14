@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import "reflect-metadata";
 import { randomBytes } from "node:crypto";
 import { Logger } from "@nestjs/common";

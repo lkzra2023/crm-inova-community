@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 /** Runtime configuration, read once from environment variables. See `.env.example`. */
 export const config = {
   port: Number(process.env.PORT ?? 3000),

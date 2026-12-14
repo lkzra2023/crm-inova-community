@@ -4,6 +4,12 @@
   "version": "0.1.0",
   "description": "CRM Inova Community — contacts, pipeline, agenda, tasks and WhatsApp chat (PT/EN).",
   "license": "AGPL-3.0-only",
+  "author": "LKzRA",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lkzra2023/crm-inova-community.git"
+  },
+  "homepage": "https://github.com/lkzra2023/crm-inova-community",
   "workspaces": [
     "server",
     "web"

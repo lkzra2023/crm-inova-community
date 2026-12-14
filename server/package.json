@@ -3,6 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
+  "author": "LKzRA",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lkzra2023/crm-inova-community.git",
+    "directory": "server"
+  },
+  "homepage": "https://github.com/lkzra2023/crm-inova-community",
   "scripts": {
     "dev": "tsc -p tsconfig.json && node dist/main.js",
     "build": "tsc -p tsconfig.json",

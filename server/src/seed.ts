@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { INestApplication, Logger } from "@nestjs/common";
 import { getModelToken } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -62,7 +64,7 @@ export async function seed(app: INestApplication, opts: { email: string; passwor
   if (await contacts.exists({})) return;
   const all = await stages.find().sort({ order: 1 }).lean();
   const agent = await users.create({
-    name: pt ? "Júlia Atendimento" : "Julia Support",
+    name: pt ? "Marina Atendimento" : "Marina Support",
     email: "equipe@example.com",
     passwordHash: await hashPassword("demo1234"),
     role: "agent",

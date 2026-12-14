@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { ArrowDown, ArrowUp, Building2, KeyRound, Kanban, Plus, Trash2, Users, Zap } from "lucide-react";
 import { FormEvent, ReactNode, useState } from "react";
 import { useSearchParams } from "react-router-dom";

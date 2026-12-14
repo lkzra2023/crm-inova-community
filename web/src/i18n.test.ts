@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { describe, expect, it } from "vitest";
 
 // i18n reads localStorage/navigator at import time; give it minimal stand-ins.

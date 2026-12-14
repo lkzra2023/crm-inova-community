@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 LKzRA — CRM Inova Community
 import { BadRequestException, PipeTransform } from "@nestjs/common";
 import type { ZodSchema } from "zod";
 
