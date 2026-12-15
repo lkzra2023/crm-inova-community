@@ -15,6 +15,13 @@ import {
   Query,
   ServiceUnavailableException,
 } from "@nestjs/common";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+/** Compares secrets in constant time, so the answer time does not leak how much of it was right. */
+function sameSecret(a: string, b: string): boolean {
+  const hash = (s: string) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(hash(a), hash(b));
+}
 import { InjectModel, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { z } from "zod";
@@ -250,7 +257,9 @@ export class WhatsappController {
   @Post("webhooks/waha")
   @HttpCode(200)
   webhook(@Query("token") token: string, @Body() body: { event?: string; payload?: Record<string, unknown> }) {
-    if (!config.webhookSecret || token !== config.webhookSecret) throw new ForbiddenException("Invalid webhook token.");
+    if (!config.webhookSecret || !sameSecret(String(token ?? ""), config.webhookSecret)) {
+      throw new ForbiddenException("Invalid webhook token.");
+    }
     return this.wa.ingest(body);
   }
 }

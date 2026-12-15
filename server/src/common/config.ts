@@ -21,10 +21,26 @@ export const config = {
   publicServerUrl: (process.env.PUBLIC_SERVER_URL ?? "http://server:3000").replace(/\/$/, ""),
 };
 
+/** Values copied from `.env.example`, or too short to be safe. */
+export function isWeakSecret(value: string, min: number): boolean {
+  return value.length < min || /change-?me|another-long-random|example|password|123456/i.test(value);
+}
+
+/**
+ * Production refuses to start with missing, short or example secrets: a guessable JWT_SECRET lets
+ * anyone sign in as admin, and a guessable WAHA key lets anyone take over the WhatsApp number.
+ */
 export function assertProductionConfig(): void {
   if (!config.mongoUri) return; // demo mode: secrets are generated per run
-  const missing = (["jwtSecret", "adminPassword"] as const).filter((k) => !config[k]);
-  if (missing.length) {
-    throw new Error(`Missing required environment variables for production mode: ${missing.join(", ")}`);
+  const rules: [string, string, number][] = [
+    ["JWT_SECRET", config.jwtSecret, 32],
+    ["ADMIN_PASSWORD", config.adminPassword, 10],
+  ];
+  if (config.wahaUrl) {
+    rules.push(["WAHA_API_KEY", config.wahaApiKey, 16], ["WEBHOOK_SECRET", config.webhookSecret, 16]);
+  }
+  const bad = rules.filter(([, value, min]) => isWeakSecret(value, min)).map(([name, , min]) => `${name} (min. ${min})`);
+  if (bad.length) {
+    throw new Error(`Weak or missing secrets: ${bad.join(", ")}. Generate one with: openssl rand -hex 32`);
   }
 }

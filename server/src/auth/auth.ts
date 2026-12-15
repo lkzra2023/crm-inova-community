@@ -10,7 +10,10 @@ import {
   ExecutionContext,
   ForbiddenException,
   Get,
+  HttpException,
+  HttpStatus,
   Injectable,
+  Ip,
   NotFoundException,
   Param,
   Patch,
@@ -118,6 +121,44 @@ const view = (u: { _id: unknown; name: string; email: string; role: Role; active
   active: u.active,
 });
 
+const LOGIN_WINDOW_MS = 15 * 60_000;
+const MAX_FAILS_PER_ACCOUNT = 5; // same IP + same email
+const MAX_FAILS_PER_IP = 30; // same IP, any email
+
+/** Slows down password guessing: too many wrong passwords lock the login for 15 minutes. */
+export class LoginLimiter {
+  private readonly fails = new Map<string, { count: number; until: number }>();
+
+  check(ip: string, email: string): void {
+    const now = Date.now();
+    const limits: [string, number][] = [[`${ip}|${email}`, MAX_FAILS_PER_ACCOUNT], [ip, MAX_FAILS_PER_IP]];
+    for (const [key, max] of limits) {
+      const entry = this.fails.get(key);
+      if (entry && entry.until > now && entry.count >= max) {
+        throw new HttpException("Too many attempts. Try again in 15 minutes.", HttpStatus.TOO_MANY_REQUESTS);
+      }
+    }
+  }
+
+  fail(ip: string, email: string): void {
+    const now = Date.now();
+    if (this.fails.size > 10_000) for (const [k, v] of this.fails) if (v.until <= now) this.fails.delete(k);
+    for (const key of [`${ip}|${email}`, ip]) {
+      const entry = this.fails.get(key);
+      this.fails.set(
+        key,
+        entry && entry.until > now ? { count: entry.count + 1, until: entry.until } : { count: 1, until: now + LOGIN_WINDOW_MS },
+      );
+    }
+  }
+
+  reset(ip: string, email: string): void {
+    this.fails.delete(`${ip}|${email}`);
+  }
+}
+
+export const loginLimiter = new LoginLimiter();
+
 @Controller()
 export class AuthController {
   constructor(
@@ -127,11 +168,15 @@ export class AuthController {
 
   @Public()
   @Post("auth/login")
-  async login(@Body(new ZodPipe(loginSchema)) body: z.infer<typeof loginSchema>) {
-    const user = await this.users.findOne({ email: body.email.toLowerCase() }).select("+passwordHash");
+  async login(@Body(new ZodPipe(loginSchema)) body: z.infer<typeof loginSchema>, @Ip() ip: string) {
+    const email = body.email.toLowerCase();
+    loginLimiter.check(ip, email);
+    const user = await this.users.findOne({ email }).select("+passwordHash");
     if (!user || !user.active || !(await bcrypt.compare(body.password, user.passwordHash))) {
+      loginLimiter.fail(ip, email);
       throw new UnauthorizedException("Invalid email or password.");
     }
+    loginLimiter.reset(ip, email);
     const payload: AuthUser = { sub: user.id, name: user.name, email: user.email, role: user.role };
     return { token: await this.jwt.signAsync(payload), user: payload };
   }

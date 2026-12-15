@@ -17,8 +17,8 @@ Precisa de **Node.js 20 ou mais novo**. Não precisa instalar banco de dados.
 
 ```bash
 npm install
-npm run dev:server   # terminal 1: API em http://localhost:3000, com dados de exemplo
-npm run dev:web      # terminal 2: tela em http://localhost:5173
+npm run dev:server   # terminal 1: API com dados de exemplo
+npm run dev:web      # terminal 2: abra o endereço que aparecer
 ```
 
 Entre com `admin@example.com` / `demo1234`.
@@ -70,8 +70,8 @@ You need **Node.js 20 or newer**. No database to install.
 
 ```bash
 npm install
-npm run dev:server   # terminal 1: API on http://localhost:3000, with sample data
-npm run dev:web      # terminal 2: interface on http://localhost:5173
+npm run dev:server   # terminal 1: API with sample data
+npm run dev:web      # terminal 2: open the address it prints
 ```
 
 Sign in with `admin@example.com` / `demo1234`.

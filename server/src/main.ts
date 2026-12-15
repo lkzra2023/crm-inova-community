@@ -29,6 +29,9 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule.register(mongoUri, jwtSecret));
   app.setGlobalPrefix("api");
+  // Behind Caddy and nginx (private network): the client IP is the first public address they saw,
+  // never a value the browser made up. Used by the login attempt limit.
+  app.getHttpAdapter().getInstance().set("trust proxy", "loopback, linklocal, uniquelocal");
   app.enableShutdownHooks();
   await seed(app, { email: config.adminEmail, password: adminPassword, demo, lang: process.env.DEFAULT_LANGUAGE ?? "pt" });
   await app.listen(config.port);

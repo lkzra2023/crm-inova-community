@@ -3,11 +3,13 @@
 import { INestApplication, Logger } from "@nestjs/common";
 import { getModelToken } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import { Activity } from "./activity/activity";
 import { Appointment } from "./agenda/agenda";
 import { hashPassword, User } from "./auth/auth";
 import { Contact, Stage } from "./crm/crm.schemas";
 import { Task } from "./tasks/tasks";
 import { QuickReply } from "./quick-replies/quick-replies";
+import { Conversation, Message } from "./whatsapp/whatsapp";
 import { config } from "./common/config";
 import { addDays, localDateKey, zonedToInstant } from "./common/timezone";
 
@@ -107,5 +109,44 @@ export async function seed(app: INestApplication, opts: { email: string; passwor
     endsAt: new Date(start.getTime() + 3_600_000),
     title: pt ? "Primeira visita" : "First visit",
   });
+  // Something on the agenda today, so the home screen is not empty.
+  const today = zonedToInstant(localDateKey(new Date(), config.timeZone), "16:00", config.timeZone);
+  await appointments.create({
+    contactId: created[4]._id,
+    startsAt: today,
+    endsAt: new Date(today.getTime() + 3_600_000),
+    title: pt ? "Apresentar proposta" : "Present proposal",
+    status: "confirmed",
+  });
+
+  // Sample chats, so the conversation screen can be tried without connecting WhatsApp.
+  const conversations = app.get<Model<Conversation>>(getModelToken(Conversation.name));
+  const messages = app.get<Model<Message>>(getModelToken(Message.name));
+  const min = 60_000;
+  const chats: [number, number, ["in" | "out", string, number][]][] = [
+    [2, 0, pt
+      ? [["in", "Oi! Vi o anúncio de vocês no Instagram. Ainda tem horário essa semana?", 190], ["out", "Oi, Carla! Tudo bem? Temos sim. Prefere manhã ou tarde?", 186], ["in", "De manhã, se der.", 180], ["out", "Perfeito! Deixei marcado para quinta às 10h. Te mando um lembrete na véspera 😉", 176], ["in", "Combinado, obrigada!", 175]]
+      : [["in", "Hi! I saw your ad on Instagram. Any openings this week?", 190], ["out", "Hi Carla! Sure. Morning or afternoon?", 186], ["in", "Morning, if possible.", 180], ["out", "Great! You are booked for Thursday at 10am. I will send a reminder the day before 😉", 176], ["in", "Perfect, thanks!", 175]]],
+    [0, 2, pt
+      ? [["out", "Oi, Ana! Aqui é da equipe. Recebemos seu contato pelo site, posso te ajudar?", 60], ["in", "Oi! Queria saber os valores e as formas de pagamento.", 12], ["in", "Vocês parcelam?", 11]]
+      : [["out", "Hi Ana! This is the team. We got your message from the website, how can we help?", 60], ["in", "Hi! I would like to know the prices and payment options.", 12], ["in", "Do you offer installments?", 11]]],
+  ];
+  for (const [who, unread, lines] of chats) {
+    const last = lines[lines.length - 1];
+    const conv = await conversations.create({
+      contactId: created[who]._id,
+      unread,
+      lastMessageAt: new Date(Date.now() - last[2] * min),
+      lastMessagePreview: last[1],
+    });
+    await messages.insertMany(lines.map(([direction, text, ago]) => ({ conversationId: conv._id, direction, text, at: new Date(Date.now() - ago * min) })));
+  }
+
+  // A short history on one contact, so the timeline shows how the team works.
+  await app.get<Model<Activity>>(getModelToken(Activity.name)).insertMany([
+    { contactId: created[2]._id, type: "created", text: "whatsapp", at: new Date(Date.now() - 3 * day) },
+    { contactId: created[2]._id, type: "stage", text: all[1].name, userName: agent.name, userId: agent._id, at: new Date(Date.now() - 3 * day + 20 * min) },
+    { contactId: created[2]._id, type: "note", text: pt ? "Quer começar ainda este mês. Prefere atendimento de manhã." : "Wants to start this month. Prefers mornings.", userName: agent.name, userId: agent._id, at: new Date(Date.now() - 2 * day) },
+  ]);
   logger.log("Demo data created.");
 }

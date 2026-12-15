@@ -6,6 +6,8 @@
 
 Um CRM simples, para instalar no seu próprio servidor, feito para pequenos negócios que vendem e atendem pelo WhatsApp.
 
+<p align="center"><img src="docs/screenshots/pipeline.png" alt="Funil em quadro do CRM Inova Community" width="900"></p>
+
 - **Tela inicial**: contatos novos, conversas sem resposta, tarefas atrasadas, ganhos do mês e a agenda de hoje.
 - **Funil em quadro**: arraste os contatos entre as etapas que você define, com o valor da negociação em cada card e o total por etapa. Mover para uma etapa de perda pede o motivo.
 - **Contatos**: busca, etiquetas, responsável, importação de planilha (CSV) e o histórico completo de cada um (anotações, mudanças de etapa, agendamentos, tarefas e mensagens).
@@ -17,36 +19,80 @@ Um CRM simples, para instalar no seu próprio servidor, feito para pequenos neg�
 
 Esta é a **edição Community**: pequena de propósito, fácil de ler e de rodar. Automações, agentes de IA, campanhas, API oficial do WhatsApp e várias unidades fazem parte da edição comercial.
 
-## Experimente em um minuto (sem banco de dados)
+## Telas
 
-Precisa do Node.js 20 ou mais novo.
+<table>
+<tr><td width="50%"><img src="docs/screenshots/home.png" alt="Tela inicial: o resumo do dia"><br><sub><b>Tela inicial: o resumo do dia</b></sub></td><td width="50%"><img src="docs/screenshots/contact.png" alt="Ficha do contato com histórico"><br><sub><b>Ficha do contato com histórico</b></sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/chat.png" alt="Conversas com respostas rápidas (digite /)"><br><sub><b>Conversas com respostas rápidas (digite /)</b></sub></td><td width="50%"><img src="docs/screenshots/agenda.png" alt="Agenda com horários livres"><br><sub><b>Agenda com horários livres</b></sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/pipeline-dark.png" alt="Modo escuro"><br><sub><b>Modo escuro</b></sub></td><td width="50%"><img src="docs/screenshots/settings.png" alt="Equipe e permissões"><br><sub><b>Equipe e permissões</b></sub></td></tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Versão de celular" width="260"><br><sub><b>Também no celular</b></sub></p>
+
+## Para quem é
+
+Para qualquer negócio pequeno em que **o cliente chega pelo WhatsApp** e alguém precisa acompanhar até fechar:
+
+| Negócio | Como usa |
+|---|---|
+| 🛍️ Lojas e e-commerce pequeno | Quem pergunta preço vira contato; o funil mostra quem está na proposta e quanto está em jogo. |
+| 💇 Salões, barbearias, estética | Agenda com horários livres, confirmação e histórico de cada cliente. |
+| 🩺 Consultórios e clínicas pequenas | Do primeiro contato ao agendamento, com quem atendeu e o que foi combinado. |
+| 🏠 Corretores e imobiliárias | Um card por interessado, com valor do negócio e tarefas de retorno. |
+| 🎓 Cursos, escolas e professores | Interessados em matrícula, aula experimental na agenda, motivo de quem desistiu. |
+| 🧰 Prestadores de serviço e freelancers | Orçamentos no funil, valor de cada um e o que ganhou no mês. |
+
+## Como funciona no dia a dia
+
+1. **O cliente manda mensagem** no WhatsApp da empresa → vira **contato** sozinho, na primeira etapa do funil.
+2. A equipe **responde pela tela de Conversas**, com respostas rápidas (`/`) para as perguntas de sempre.
+3. Cada contato ganha **responsável, valor da negociação e etiquetas** (de onde veio, interesse).
+4. Combinou uma visita? **Marque na agenda** clicando num horário livre. Combinou um retorno? **Crie uma tarefa** com prazo.
+5. **Arraste o card** conforme a conversa anda: proposta, ganho ou perdido (com o motivo).
+6. A **tela inicial** mostra o que pede atenção hoje, e a **ficha** guarda tudo o que aconteceu com cada cliente.
+
+Passo a passo completo, com dicas para a equipe: [Guia de uso](docs/guia-de-uso.md).
+
+## Instalar no seu servidor
+
+Você precisa de um servidor (VPS) com Docker e de um domínio, por exemplo `crm.suaempresa.com.br`, apontando para ele.
 
 ```bash
-npm install
-npm run build --workspace server
-PORT=3000 node server/dist/main.js     # modo demonstração: banco em memória com dados de exemplo
-npm run dev:web                        # em outro terminal → http://localhost:5173
-```
-
-O servidor mostra o login de demonstração no terminal (`admin@example.com` / `demo1234`). Os dados somem quando o servidor para.
-
-## Para usar de verdade, com Docker
-
-```bash
-cp .env.example .env      # depois edite: JWT_SECRET, ADMIN_PASSWORD, WAHA_API_KEY, WEBHOOK_SECRET
+git clone https://github.com/lkzra2023/crm-inova-community.git && cd crm-inova-community
+cp .env.example .env
+openssl rand -hex 32      # rode uma vez para cada segredo e cole no .env
 docker compose up -d
 ```
 
-Abra http://localhost:8080 e entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+No `.env`, preencha `DOMAIN`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `WAHA_API_KEY` e `WEBHOOK_SECRET`. Depois abra `https://` + o seu domínio e entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+**O que já vem protegido:**
+- **HTTPS automático e gratuito** (Caddy + Let's Encrypt). Só as portas 80 e 443 ficam abertas; banco, API e WhatsApp ficam numa rede privada do Docker.
+- **Segredos fortes obrigatórios**: o servidor não inicia com segredo curto ou copiado do exemplo.
+- **Proteção do login**: depois de 5 senhas erradas, a conta fica bloqueada por 15 minutos naquele endereço.
+- Cabeçalhos de segurança no navegador, senhas guardadas com bcrypt e sessões que expiram em 7 dias.
 
 Para conectar o WhatsApp, abra **Conversas → WhatsApp → Conectar** e leia o QR code com o celular (WhatsApp → Aparelhos conectados). Sem WhatsApp, apague o serviço `waha` e deixe `WAHA_URL` vazio.
 
 > O WAHA usa o WhatsApp Web, que não é uma API oficial do WhatsApp. Mandar mensagens em massa ou para quem não pediu pode bloquear o número. Use para conversas reais com quem procurou você.
 
+## Testar no seu computador (sem banco de dados)
+
+Precisa do Node.js 20 ou mais novo. É o modo demonstração: banco em memória, já com dados de exemplo, que somem quando você fecha.
+
+```bash
+npm install
+npm run dev:server        # terminal 1: API com dados de exemplo
+npm run dev:web           # terminal 2: abra o endereço que aparecer
+```
+
+Entre com `admin@example.com` / `demo1234`. Esse login só existe no modo demonstração.
+
 ## Configuração
 
 | Variável | Para que serve |
 |---|---|
+| `DOMAIN` | Seu domínio. O certificado HTTPS é emitido e renovado sozinho. |
 | `MONGO_URI` | Conexão com o MongoDB. Vazio = modo demonstração (em memória). |
 | `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Assinatura das sessões e primeiro usuário administrador (criado na primeira execução). |
 | `APP_TIMEZONE` | Fuso horário da empresa (ex.: `America/Sao_Paulo`). Horário de atendimento, horários livres e datas são lidos nele. |
@@ -71,6 +117,7 @@ Este é um projeto feito para **ajudar pessoas**: pequenos negócios que precisa
 - **Quer ajudar?** Escolha uma [`good first issue`](https://github.com/lkzra2023/crm-inova-community/labels/good%20first%20issue) e leia o [guia de contribuição](CONTRIBUTING.md). Quem nunca contribuiu é bem-vindo, e revisamos com paciência.
 - **Achou um erro?** Abra uma [issue](https://github.com/lkzra2023/crm-inova-community/issues/new/choose). **Problema de segurança?** Veja o [SECURITY.md](SECURITY.md).
 - Todo mundo segue o [código de conduta](CODE_OF_CONDUCT.md). O que muda em cada versão: [CHANGELOG.md](CHANGELOG.md).
+- Quer divulgar? Textos prontos, hashtags e imagens: [kit de divulgação](docs/divulgacao.md).
 
 ### Roteiro
 
@@ -78,7 +125,7 @@ Ideias para as próximas versões (cada uma é um bom lugar para começar):
 
 - [ ] Tradução para espanhol
 - [ ] Exportar contatos em CSV
-- [ ] Prints e um vídeo curto neste README
+- [x] Prints neste README · [ ] um vídeo curto do demo
 - [ ] "Carregar mais" nas colunas longas do funil
 - [ ] Mais testes para o histórico do contato
 

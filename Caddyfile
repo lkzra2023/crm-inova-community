@@ -1,0 +1,9 @@
+# HTTPS in front of the CRM. The certificate is issued and renewed automatically.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy web:80
+}
